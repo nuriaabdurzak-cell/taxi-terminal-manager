@@ -1,6 +1,8 @@
 <!doctype html> 
 <html lang="am">
 <head>
+ <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0877c9">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#087b32"><title>Taxi Terminal Manager</title>
 <style>
@@ -131,4 +133,12 @@ document.getElementById('paymentList').innerHTML=payments.length?`<table><tr><th
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function exportCSV(){let rows=[['Plate','Driver','Phone','Route','Status'],...taxis.map(t=>[t.plate,t.driver,t.phone,t.route,t.status])];download('taxi-report.csv','\ufeff'+rows.map(r=>r.join(',')).join('\n'),'text/csv')}
 function backup(){download('taxi-backup.json',JSON.stringify({taxis,payments},null,2),'application/json')}
-</script></body></html>
+</script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}
+</script>
+</body></html>
