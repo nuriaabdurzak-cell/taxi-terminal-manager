@@ -1,0 +1,11 @@
+{
+  "name": "Taxi Terminal Manager",
+  "short_name": "Taxi Manager",
+  "description": "Taxi Terminal Management App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0877c9",
+  "theme_color": "#0877c9",
+  "orientation": "portrait"
+}
