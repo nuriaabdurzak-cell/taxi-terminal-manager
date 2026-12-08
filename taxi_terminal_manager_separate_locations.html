@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087b32"><title>Taxi Terminal Manager</title>
+<style>
+:root{--g:#087b32;--dg:#034d20;--gold:#f5cf36;--bg:#f4f7f4;--ink:#14251a;--muted:#66756a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,"Noto Sans Ethiopic",Arial,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{border:0;border-radius:12px;padding:13px 15px;background:var(--g);color:#fff;font-weight:750;cursor:pointer}
+input,select{width:100%;padding:13px;border:1px solid #c9d5cb;border-radius:11px;background:#fff;margin:5px 0 12px;font-size:15px}
+.screen{display:none;min-height:100dvh}.screen.active{display:block}
+.splash{background:linear-gradient(180deg,#1383cf 0%,#d9efff 38%,#087b32 57%,#034d20 100%);color:white;position:relative;overflow:hidden;text-align:center;padding:28px 20px 35px}
+.skyline{height:39vh;min-height:235px;max-height:370px;position:relative;margin:-28px -20px 0;overflow:hidden;background:linear-gradient(#42a9e9,#cdeaff 72%,#6ab66a 73%,#27843b)}
+.skyline:before{content:"";position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(90deg,transparent 0 5%,#56869c 5% 12%,transparent 12% 17%,#668da0 17% 23%,transparent 23% 27%,#527e94 27% 33%,transparent 33% 38%,#7797a5 38% 45%,transparent 45% 51%,#567c91 51% 58%,transparent 58% 65%,#799aa5 65% 72%,transparent 72% 79%,#557e94 79% 86%,transparent 86%);clip-path:polygon(0 36%,8% 36%,8% 0,15% 0,15% 45%,22% 45%,22% 18%,28% 18%,28% 52%,35% 52%,35% 9%,43% 9%,43% 45%,51% 45%,51% 20%,59% 20%,59% 48%,67% 48%,67% 2%,75% 2%,75% 50%,83% 50%,83% 25%,91% 25%,91% 50%,100% 50%,100% 100%,0 100%)}
+.monument{position:absolute;bottom:17%;left:48%;height:45%;width:16px;background:#d5b77a;clip-path:polygon(45% 0,60% 0,60% 25%,100% 100%,0 100%,40% 25%);filter:drop-shadow(1px 1px 1px #555)}
+.road{height:34px;background:#3d4544;transform:rotate(-5deg);margin:0 -35px 0;box-shadow:0 5px 0 #f2cf37}
+.car{font-size:86px;line-height:1.2;filter:drop-shadow(0 8px 3px #163b2370);margin-top:-8px}
+.logo{width:94px;height:94px;margin:18px auto 12px;border-radius:50%;background:var(--gold);border:5px solid white;color:#064d20;display:grid;place-items:center;font-size:48px;box-shadow:0 4px 14px #001b0b55}
+.splash h1{font-size:27px;margin:8px 0 2px}.splash h2{font-size:24px;margin:0;color:#ffe16a}.splash p{font-size:15px;margin:15px 0 0}
+.login{background:radial-gradient(circle at top,#118d3d,var(--dg) 70%);padding:28px 18px;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.login .logo{width:105px;height:105px}.login h1{font-size:25px;text-align:center;margin:5px 0;color:#ffe16a}.login .amtitle{font-size:23px;font-weight:800;margin-bottom:20px}
+.loginbox{background:#fff;color:var(--ink);border-radius:22px;padding:22px 19px;width:min(100%,390px);box-shadow:0 12px 28px #001b0b55}
+.loginbox h2{text-align:center;font-size:19px;margin:0 0 18px}.loginbox button{width:100%;font-size:17px;padding:15px}
+.fingerprint{background:#e9edf7;color:#123c91;margin-top:12px;border:1px solid #c8d0e4}
+.topbar{background:var(--g);color:white;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:3;box-shadow:0 3px 12px #1234}
+.topbar b{font-size:18px}.hero{margin:0;background:linear-gradient(130deg,#118bce,#c8e9f9 52%,#087b32);height:160px;display:grid;place-items:center;text-align:center;color:white;font-size:25px;font-weight:900;text-shadow:0 2px 5px #002}
+.hero span{background:#004e23a8;padding:12px;border-radius:12px}
+.wrap{max-width:760px;margin:auto;padding:15px 13px 90px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-3px}
+.tile{min-height:138px;border-radius:18px;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;font-size:17px;font-weight:800;box-shadow:0 4px 9px #0002}
+.tile .symbol{font-size:43px}.green{background:linear-gradient(145deg,#0aa83e,#05702a)}.blue{background:linear-gradient(145deg,#1684ff,#0751c5)}.orange{background:linear-gradient(145deg,#ffb000,#ef7500)}.purple{background:linear-gradient(145deg,#bc21f3,#6800bd)}.teal{background:linear-gradient(145deg,#08b9bd,#00848c)}
+.settings{width:100%;margin-top:12px;min-height:62px;font-size:18px}
+.panel{background:#fff;border-radius:17px;padding:16px;margin:14px 0;box-shadow:0 3px 12px #1231}
+h3{margin:0 0 13px;color:#075c28;font-size:18px}.field{font-size:14px;font-weight:700;display:block}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{flex:1}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #dce5dd;padding:9px 6px;text-align:left}th{background:#edf4ee;color:#075c28}
+.tag{color:#087b32;font-weight:800}.subnav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0001;z-index:5}
+.subnav button{background:transparent;color:#35533c;padding:7px 5px;font-size:11px;flex:1}.subnav button span{display:block;font-size:21px}
+ .page{display:none}.page.active{display:block}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+@media(min-width:600px){.hero{height:210px}.tile{min-height:160px}}
+</style></head>
+<body>
+<section id="splash" class="screen active splash">
+ <div class="skyline"><div class="monument"></div></div><div class="road"></div>
+ <div class="car">🚕</div><div class="logo">🚖</div>
+ <h1>የታክሲ ተርሚናል</h1><h2>Taxi Terminal Manager</h2>
+ <p>አንድ ማህበር · አንድ አስተዳዳሪ</p>
+ <button class="gold" style="margin-top:26px;color:#17441f" onclick="goLogin()">ጀምር / START</button>
+</section>
+<section id="login" class="screen login">
+ <div class="logo">🚖</div><h1>Taxi Terminal Manager</h1><div class="amtitle">የታክሲ ተርሚናል</div>
+ <div class="loginbox"><h2>👤 Admin PIN ያስገቡ</h2>
+  <input id="pin" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;letter-spacing:8px;font-size:22px">
+  <button onclick="login()">🔒 ግባ</button><div style="text-align:center;margin:13px 0;color:#899">──────── ወይም ────────</div>
+  <button class="fingerprint" onclick="alert('የFingerprint መግቢያ በዚህ የሙከራ ስሪት አልተነቃም።')">◎ በFingerprint ግባ</button>
+ </div><p class="hint" style="color:#e6f4e9;margin-top:18px">© 2026 የታክሲ ተርሚናል</p>
+</section>
+<section id="dashboard" class="screen">
+ <div class="topbar"><b>☰ የታክሲ ተርሚናል</b><span>Admin ▾ 👤</span></div>
+ <div class="hero"><span>አዲስ አበባ<br>የታክሲ ማህበር</span></div>
+ <div class="wrap">
+  <div class="tiles">
+   <button class="tile green" onclick="openPage('register')"><span class="symbol">🚕＋</span>ታክሲ<br>ምዝገባ</button>
+   <button class="tile blue" onclick="openPage('queue')"><span class="symbol">👥</span>ሰልፍ<br>ተራ</button>
+   <button class="tile orange" onclick="openPage('payments')"><span class="symbol">▤</span>ክፍያ<br>ክትትል</button>
+   <button class="tile purple" onclick="openPage('reports')"><span class="symbol">▥</span>ሪፖርት</button>
+  </div>
+  <button class="tile teal settings" onclick="openPage('settings')"><span class="symbol" style="font-size:26px">⚙</span>ቅንብሮች</button>
+  <div class="panel"><h3>የዛሬ ሁኔታ</h3><div class="actions"><div>ታክሲዎች<br><b id="total">0</b></div><div>በሰልፍ ላይ<br><b id="waiting">0</b></div><div>የወጡ<br><b id="sent">0</b></div></div></div>
+ </div>
+</section>
+<section id="subpage" class="screen">
+ <div class="topbar"><button onclick="backHome()" style="background:#075b27;padding:8px 13px">←</button><b id="pageTitle">ገጽ</b><span>Admin</span></div>
+ <div class="wrap">
+  <div id="register" class="page">
+   <div class="panel"><h3>📍 የመመዝገቢያ ቦታ ምረጥ</h3>
+    <p class="hint">እያንዳንዱ ቦታ የራሱ የታክሲ መመዝገቢያና የተመዘገቡ ታክሲዎች ዝርዝር አለው።</p>
+    <div class="tiles">
+     <button class="tile green" onclick="openLocation('ጋርመንት')"><span class="symbol">📍</span>ጋርመንት<br>መመዝገቢያ</button>
+     <button class="tile blue" onclick="openLocation('ቤተል')"><span class="symbol">📍</span>ቤተል<br>መመዝገቢያ</button>
+     <button class="tile orange" onclick="openLocation('ጀምሮ')"><span class="symbol">📍</span>ጀምሮ<br>መመዝገቢያ</button>
+     <button class="tile purple" onclick="openLocation('ኬንቴሪ')"><span class="symbol">📍</span>ኬንቴሪ<br>መመዝገቢያ</button>
+     <button class="tile teal" onclick="openLocation('ካራ / አየር ጤና')"><span class="symbol">📍</span>ካራ / አየር ጤና<br>መመዝገቢያ</button>
+    </div>
+   </div>
+   <div id="locationWorkspace" class="hidden">
+    <div class="panel">
+     <div class="actions"><button class="fingerprint" onclick="closeLocation()">← ወደ ቦታ ምርጫ ተመለስ</button></div>
+     <h3 id="locationHeading">የቦታ መመዝገቢያ</h3>
+     <label class="field">የታርጋ ቁጥር</label><input id="locPlate" placeholder="AA-12345">
+     <label class="field">የሹፌር ስም</label><input id="locDriver" placeholder="ሙሉ ስም">
+     <label class="field">ስልክ ቁጥር</label><input id="locPhone" placeholder="0912345678">
+     <button style="width:100%" onclick="addTaxiToLocation()">✓ በዚህ ቦታ አስመዝግብ</button>
+    </div>
+    <div class="panel"><h3 id="locationListHeading">በዚህ ቦታ የተመዘገቡ ታክሲዎች</h3><div id="locationTaxiList"></div></div>
+   </div>
+  </div>
+  <div id="queue" class="page"><div class="panel"><h3>☷ የሰልፍ ተራ</h3><div id="queueList"></div></div></div>
+  <div id="payments" class="page"><div class="panel"><h3>▤ ክፍያ ክትትል</h3><label class="field">የታርጋ ቁጥር</label><select id="payTaxi"></select><label class="field">የክፍያ መጠን (ብር)</label><input id="amount" type="number" placeholder="100"><label class="field">የክፍያ መንገድ</label><select id="method"><option>Telebirr (በእጅ ማረጋገጫ)</option><option>ጥሬ ገንዘብ</option><option>ባንክ</option></select><button style="width:100%" onclick="addPayment()">ክፍያ መዝግብ</button><p class="hint">Telebirr ቀጥታ ክፍያ ማረጋገጫ ገና አልተገናኘም።</p></div><div class="panel"><h3>የክፍያ ታሪክ</h3><div id="paymentList"></div></div></div>
+  <div id="reports" class="page"><div class="panel"><h3>📊 ሪፖርት</h3><button onclick="exportCSV()">CSV ሪፖርት አውርድ</button> <button class="fingerprint" onclick="backup()">Backup አውርድ</button></div></div>
+  <div id="settings" class="page"><div class="panel"><h3>⚙ ቅንብሮች</h3><label class="field">አዲስ Admin PIN</label><input id="newPin" type="password" inputmode="numeric" placeholder="4-8 ቁጥሮች"><button onclick="changePin()">PIN ቀይር</button><p class="hint">የመጀመሪያ PIN: 1234</p><button class="fingerprint" onclick="logout()">ውጣ</button></div></div>
+ </div>
+ <nav class="subnav"><button onclick="backHome()"><span>⌂</span>ዋና</button><button onclick="openPage('register')"><span>🚕</span>ምዝገባ</button><button onclick="openPage('queue')"><span>☷</span>ሰልፍ</button><button onclick="openPage('payments')"><span>▤</span>ክፍያ</button><button onclick="openPage('reports')"><span>▥</span>ሪፖርት</button></nav>
+</section>
+<script>
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let taxis=read('taxi_ref_taxis',[]),payments=read('taxi_ref_payments',[]),pin=localStorage.getItem('taxi_ref_pin')||'1234';
+function persist(){localStorage.setItem('taxi_ref_taxis',JSON.stringify(taxis));localStorage.setItem('taxi_ref_payments',JSON.stringify(payments));render();if(selectedLocation)renderLocationList()}
+function activate(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goLogin(){activate('login')}
+function login(){if(document.getElementById('pin').value===pin){document.getElementById('pin').value='';activate('dashboard');render()}else alert('PIN ትክክል አይደለም')}
+function logout(){activate('login')}
+function backHome(){activate('dashboard')}
+const titles={register:'ታክሲ ምዝገባ',queue:'ሰልፍ ተራ',payments:'ክፍያ ክትትል',reports:'ሪፖርት',settings:'ቅንብሮች'};
+function openPage(id){activate('subpage');document.getElementById('pageTitle').textContent=titles[id];document.querySelectorAll('#subpage .page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');render()}
+const locations=['ጋርመንት','ቤተል','ጀምሮ','ኬንቴሪ','ካራ / አየር ጤና'];
+let selectedLocation='';
+function openLocation(location){selectedLocation=location;document.getElementById('locationWorkspace').classList.remove('hidden');document.getElementById('locationHeading').textContent='📍 '+location+' የታክሲ መመዝገቢያ';document.getElementById('locationListHeading').textContent='በ'+location+' የተመዘገቡ ታክሲዎች';document.getElementById('locPlate').value='';document.getElementById('locDriver').value='';document.getElementById('locPhone').value='';renderLocationList()}
+function closeLocation(){selectedLocation='';document.getElementById('locationWorkspace').classList.add('hidden')}
+function addTaxiToLocation(){let plate=document.getElementById('locPlate').value.trim().toUpperCase(),driver=document.getElementById('locDriver').value.trim();if(!selectedLocation)return alert('መጀመሪያ የመመዝገቢያ ቦታ ይምረጡ');if(!plate||!driver)return alert('ታርጋ እና የሹፌር ስም ያስገቡ');if(taxis.some(t=>t.plate===plate&&t.location===selectedLocation))return alert('ይህ ታርጋ በዚህ ቦታ ቀድሞ ተመዝግቧል');taxis.push({id:Date.now(),plate,driver,phone:document.getElementById('locPhone').value,route:selectedLocation,location:selectedLocation,status:'waiting'});document.getElementById('locPlate').value='';document.getElementById('locDriver').value='';document.getElementById('locPhone').value='';persist();alert('በ'+selectedLocation+' ቦታ ታክሲው ተመዝግቧል')}
+function renderLocationList(){let group=taxis.filter(t=>t.location===selectedLocation||(!t.location&&t.route===selectedLocation));document.getElementById('locationTaxiList').innerHTML=group.length?`<table><tr><th>ተራ</th><th>ታርጋ</th><th>ሹፌር</th><th>ሁኔታ</th></tr>${group.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.plate)}</td><td>${esc(t.driver)}</td><td class="tag">${t.status==='waiting'?'በሰልፍ':'ወጥቷል'}</td></tr>`).join('')}</table>`:'<p class="hint">በዚህ ቦታ ገና ታክሲ አልተመዘገበም።</p>'}
+function dispatch(id){let t=taxis.find(x=>x.id===id);if(t)t.status='sent';persist()}
+function returnTaxi(id){let t=taxis.find(x=>x.id===id);if(t)t.status='waiting';persist()}
+function addPayment(){let t=taxis.find(x=>x.id===Number(document.getElementById('payTaxi').value)),amount=Number(document.getElementById('amount').value);if(!t||!amount||amount<0)return alert('ታክሲ እና ክፍያ ያስገቡ');payments.unshift({plate:t.plate,amount,method:document.getElementById('method').value,date:new Date().toLocaleDateString()});document.getElementById('amount').value='';persist();alert('ክፍያው ተመዝግቧል')}
+function changePin(){let p=document.getElementById('newPin').value;if(!/^\d{4,8}$/.test(p))return alert('4-8 ቁጥሮች ያስገቡ');pin=p;localStorage.setItem('taxi_ref_pin',pin);document.getElementById('newPin').value='';alert('PIN ተቀይሯል')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){document.getElementById('total').textContent=taxis.length;document.getElementById('waiting').textContent=taxis.filter(t=>t.status==='waiting').length;document.getElementById('sent').textContent=taxis.filter(t=>t.status==='sent').length;
+document.getElementById('taxiList').innerHTML=taxis.length?`<table><tr><th>ታርጋ</th><th>ሹፌር</th><th>መስመር</th><th>ሁኔታ</th></tr>${taxis.map(t=>`<tr><td>${esc(t.plate)}</td><td>${esc(t.driver)}</td><td>${esc(t.route)}</td><td class="tag">${t.status==='waiting'?'በሰልፍ':'ወጥቷል'}</td></tr>`).join('')}</table>`:'ገና ታክሲ አልተመዘገበም';
+document.getElementById('queueList').innerHTML=taxis.length?`<table><tr><th>ተራ</th><th>ቦታ</th><th>ታርጋ</th><th>ሹፌር</th><th>እርምጃ</th></tr>${taxis.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.location||t.route||'')}</td><td>${esc(t.plate)}</td><td>${esc(t.driver)}</td><td>${t.status==='waiting'?`<button onclick="dispatch(${t.id})">አስወጣ</button>`:`<button class="fingerprint" onclick="returnTaxi(${t.id})">መልስ</button>`}</td></tr>`).join('')}</table>`:'ሰልፍ የለም';
+document.getElementById('payTaxi').innerHTML=taxis.map(t=>`<option value="${t.id}">${esc(t.plate)} · ${esc(t.driver)}</option>`).join('');
+document.getElementById('paymentList').innerHTML=payments.length?`<table><tr><th>ታርጋ</th><th>ክፍያ</th><th>መንገድ</th><th>ቀን</th></tr>${payments.map(p=>`<tr><td>${esc(p.plate)}</td><td>${p.amount} ብር</td><td>${esc(p.method)}</td><td>${esc(p.date)}</td></tr>`).join('')}</table>`:'ክፍያ አልተመዘገበም'}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportCSV(){let rows=[['Plate','Driver','Phone','Route','Status'],...taxis.map(t=>[t.plate,t.driver,t.phone,t.route,t.status])];download('taxi-report.csv','\ufeff'+rows.map(r=>r.join(',')).join('\n'),'text/csv')}
+function backup(){download('taxi-backup.json',JSON.stringify({taxis,payments},null,2),'application/json')}
+</script></body></html>
